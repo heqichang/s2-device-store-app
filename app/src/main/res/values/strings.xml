@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">devcieStore</string>
+    <string name="app_name">设备管理</string>
+    <string name="device_list">设备列表</string>
+    <string name="device_detail">设备详情</string>
+    <string name="device_add">新增设备</string>
+    <string name="device_edit">编辑设备</string>
 </resources>
