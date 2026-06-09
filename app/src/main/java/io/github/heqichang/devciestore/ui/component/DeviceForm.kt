@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import io.github.heqichang.devciestore.data.entity.DeviceStatus
 import io.github.heqichang.devciestore.ui.theme.DevcieStoreTheme
 
 /**
@@ -52,6 +55,7 @@ data class DeviceFormData(
     val user: String? = null,
     val inDate: Long? = null,
     val outDate: Long? = null,
+    val status: String = "正常",
     val imagePath: String? = null,
     val remark: String? = null,
     val nameError: String? = null,
@@ -87,6 +91,7 @@ fun DeviceForm(
     onUserChange: (String?) -> Unit,
     onInDateChange: (Long?) -> Unit,
     onOutDateChange: (Long?) -> Unit,
+    onStatusChange: (String) -> Unit = {},
     onRemarkChange: (String?) -> Unit,
     onSaveClick: () -> Unit,
     isSaving: Boolean,
@@ -163,6 +168,11 @@ fun DeviceForm(
             label = "出库日期",
             selectedDate = formData.outDate,
             onDateSelected = onOutDateChange
+        )
+
+        StatusField(
+            selectedStatus = formData.status,
+            onStatusChange = onStatusChange
         )
 
         ImagePickerField(
@@ -290,6 +300,72 @@ private fun copyToClipboard(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val clip = ClipData.newPlainText("设备识别码", text)
     clipboard.setPrimaryClip(clip)
+}
+
+@Composable
+private fun StatusField(
+    selectedStatus: String,
+    onStatusChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "设备状态",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            DeviceStatus.ALL.forEach { status ->
+                val isSelected = selectedStatus == status
+                val bgColor: Color
+                val contentColor: Color
+                when (status) {
+                    DeviceStatus.SCRAPPED -> {
+                        if (isSelected) {
+                            bgColor = Color(0xFFFFEBEE)
+                            contentColor = Color(0xFFC62828)
+                        } else {
+                            bgColor = MaterialTheme.colorScheme.surfaceVariant
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    }
+                    else -> {
+                        if (isSelected) {
+                            bgColor = Color(0xFFE8F5E9)
+                            contentColor = Color(0xFF2E7D32)
+                        } else {
+                            bgColor = MaterialTheme.colorScheme.surfaceVariant
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    }
+                }
+
+                Surface(
+                    onClick = { onStatusChange(status) },
+                    shape = RoundedCornerShape(8.dp),
+                    color = bgColor,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = contentColor,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp, horizontal = 16.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)

@@ -7,6 +7,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import io.github.heqichang.devciestore.ui.screen.BarcodeScannerScreen
 import io.github.heqichang.devciestore.ui.screen.DeviceAddScreen
 import io.github.heqichang.devciestore.ui.screen.DeviceDetailScreen
 import io.github.heqichang.devciestore.ui.screen.DeviceEditScreen
@@ -65,6 +66,18 @@ fun AppNavHost(
         ) { backStackEntry ->
             val deviceId = backStackEntry.arguments?.getLong(Screen.DeviceEdit.ARG_DEVICE_ID) ?: 0L
             DeviceEditScreen(deviceId = deviceId, navController = navController)
+        }
+
+        composable(Screen.BarcodeScanner.route) {
+            BarcodeScannerScreen(
+                onBarcodeScanned = { code ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set("scanned_code", code)
+                    navController.popBackStack()
+                },
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

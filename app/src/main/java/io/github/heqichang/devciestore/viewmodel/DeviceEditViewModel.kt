@@ -26,6 +26,7 @@ data class DeviceEditUiState(
     val user: String? = null,
     val inDate: Long? = null,
     val outDate: Long? = null,
+    val status: String = "正常",
     val imagePath: String? = null,
     val remark: String? = null,
     val isLoading: Boolean = false,
@@ -77,6 +78,7 @@ class DeviceEditViewModel(application: Application) : AndroidViewModel(applicati
                         user = device.user,
                         inDate = device.inDate,
                         outDate = device.outDate,
+                        status = device.status,
                         imagePath = device.imagePath,
                         remark = device.remark,
                         isLoading = false
@@ -186,6 +188,10 @@ class DeviceEditViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.value = _uiState.value.copy(outDate = timestamp)
     }
 
+    fun updateStatus(status: String) {
+        _uiState.value = _uiState.value.copy(status = status)
+    }
+
     /**
      * 更新图片路径
      *
@@ -290,6 +296,7 @@ class DeviceEditViewModel(application: Application) : AndroidViewModel(applicati
                             user = state.user,
                             inDate = state.inDate,
                             outDate = state.outDate,
+                            status = state.status,
                             imagePath = state.imagePath,
                             remark = state.remark,
                             updatedAt = now
@@ -305,6 +312,7 @@ class DeviceEditViewModel(application: Application) : AndroidViewModel(applicati
                         user = state.user,
                         inDate = state.inDate,
                         outDate = state.outDate,
+                        status = state.status,
                         imagePath = state.imagePath,
                         remark = state.remark,
                         createdAt = now,

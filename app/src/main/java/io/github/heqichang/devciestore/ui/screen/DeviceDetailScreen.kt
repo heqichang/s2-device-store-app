@@ -31,17 +31,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,8 +60,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
-import io.github.heqichang.devciestore.R
 import io.github.heqichang.devciestore.data.entity.Device
+import io.github.heqichang.devciestore.data.entity.DeviceStatus
+import io.github.heqichang.devciestore.data.entity.getDisplayStatus
+import io.github.heqichang.devciestore.data.entity.isOverdueForScrapping
 import io.github.heqichang.devciestore.navigation.Screen
 import io.github.heqichang.devciestore.ui.theme.DevcieStoreTheme
 import io.github.heqichang.devciestore.viewmodel.DeviceDetailViewModel
@@ -74,7 +72,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceDetailScreen(
     deviceId: Long,
@@ -110,58 +107,45 @@ fun DeviceDetailScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.device_detail))
-                }
-            )
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when {
-                uiState.isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        when {
+            uiState.isLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
 
-                uiState.device == null -> {
-                    ErrorState(
-                        message = "设备不存在或已被删除",
-                        onBack = { navController.popBackStack() },
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+            uiState.device == null -> {
+                ErrorState(
+                    message = "设备不存在或已被删除",
+                    onBack = { navController.popBackStack() },
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
 
-                else -> {
-                    val device = uiState.device!!
-                    DeviceDetailContent(
-                        device = device,
-                        onCodeClick = { code ->
-                            copyToClipboard(context, code)
-                            Toast.makeText(context, "识别码已复制", Toast.LENGTH_SHORT).show()
-                        },
-                        onImageClick = { showImageDialog = true },
-                        onEditClick = {
-                            navController.navigate(Screen.DeviceEdit.createRoute(device.id))
-                        },
-                        onDeleteClick = {
-                            showDeleteDialog = true
-                        }
-                    )
-                }
+            else -> {
+                val device = uiState.device!!
+                DeviceDetailContent(
+                    device = device,
+                    onCodeClick = { code ->
+                        copyToClipboard(context, code)
+                        Toast.makeText(context, "识别码已复制", Toast.LENGTH_SHORT).show()
+                    },
+                    onImageClick = { showImageDialog = true },
+                    onEditClick = {
+                        navController.navigate(Screen.DeviceEdit.createRoute(device.id))
+                    },
+                    onDeleteClick = {
+                        showDeleteDialog = true
+                    }
+                )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+        )
     }
 
     if (showDeleteDialog) {
@@ -277,8 +261,6 @@ private fun DeviceBasicInfo(
     onCodeClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isOut = device.outDate != null
-
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -307,10 +289,45 @@ private fun DeviceBasicInfo(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        StatusTag(
-            text = if (isOut) "出库" else "在库",
-            isOut = isOut
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DeviceDetailStatusTag(
+                status = device.getDisplayStatus()
+            )
+
+            if (device.outDate != null) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color(0xFFFFF3E0)
+                ) {
+                    Text(
+                        text = "出库",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFE65100),
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+
+        if (device.isOverdueForScrapping()) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = Color(0xFFFFEBEE)
+            ) {
+                Text(
+                    text = "⚠ 已超过报废年限，请及时处理",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFC62828),
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
     }
 }
 
@@ -329,6 +346,11 @@ private fun DeviceDetailInfo(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+            DetailItem(
+                label = "设备状态",
+                value = device.getDisplayStatus()
+            )
+            DetailDivider()
             DetailItem(
                 label = "购入日期",
                 value = formatDate(device.purchaseDate)
@@ -390,28 +412,21 @@ private fun DetailItem(
 
 @Composable
 private fun DetailDivider() {
-    androidx.compose.material3.Divider(
+    androidx.compose.material3.HorizontalDivider(
         color = MaterialTheme.colorScheme.surfaceVariant,
         thickness = 1.dp
     )
 }
 
 @Composable
-private fun StatusTag(
-    text: String,
-    isOut: Boolean,
+private fun DeviceDetailStatusTag(
+    status: String,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = if (isOut) {
-        Color(0xFFFFF3E0)
-    } else {
-        Color(0xFFE8F5E9)
-    }
-
-    val contentColor = if (isOut) {
-        Color(0xFFE65100)
-    } else {
-        Color(0xFF2E7D32)
+    val (backgroundColor, contentColor) = when (status) {
+        DeviceStatus.SCRAPPED -> Color(0xFFFFEBEE) to Color(0xFFC62828)
+        "待报废" -> Color(0xFFFFF3E0) to Color(0xFFE65100)
+        else -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
     }
 
     Surface(
@@ -420,7 +435,7 @@ private fun StatusTag(
         color = backgroundColor
     ) {
         Text(
-            text = text,
+            text = status,
             style = MaterialTheme.typography.labelMedium,
             color = contentColor,
             fontWeight = FontWeight.Medium,
@@ -559,22 +574,11 @@ private fun copyToClipboard(context: Context, text: String) {
 
 @Preview(showBackground = true)
 @Composable
-private fun DeviceDetailScreenPreview() {
-    DevcieStoreTheme {
-        DeviceDetailScreen(
-            deviceId = 1L,
-            navController = rememberNavController()
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
 private fun DeviceDetailContentPreview() {
     val sampleDevice = Device(
         id = 1,
         name = "MacBook Pro 14",
-        code = "DEV-2024-0001",
+        code = "TSG12345678",
         purchaseDate = System.currentTimeMillis() - 86400000 * 365,
         scrapYears = 5,
         user = "张三",

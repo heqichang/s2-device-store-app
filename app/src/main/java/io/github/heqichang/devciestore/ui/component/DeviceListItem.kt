@@ -24,15 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.heqichang.devciestore.data.entity.Device
+import io.github.heqichang.devciestore.data.entity.DeviceStatus
+import io.github.heqichang.devciestore.data.entity.getDisplayStatus
+import io.github.heqichang.devciestore.data.entity.isOverdueForScrapping
 import io.github.heqichang.devciestore.ui.theme.DevcieStoreTheme
 
-/**
- * 设备列表项组件
- *
- * @param device 设备数据
- * @param onClick 点击事件回调
- * @param modifier 修饰符
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceListItem(
@@ -41,6 +37,8 @@ fun DeviceListItem(
     modifier: Modifier = Modifier
 ) {
     val isOut = device.outDate != null
+    val displayStatus = device.getDisplayStatus()
+    val isOverdue = device.isOverdueForScrapping()
 
     Card(
         onClick = onClick,
@@ -48,7 +46,14 @@ fun DeviceListItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = if (isOverdue) {
+            CardDefaults.cardColors(
+                containerColor = Color(0xFFFFF8E1)
+            )
+        } else {
+            CardDefaults.cardColors()
+        }
     ) {
         Column(
             modifier = Modifier
@@ -68,8 +73,8 @@ fun DeviceListItem(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                StatusTag(
-                    text = if (isOut) "出库" else "在库",
+                DeviceStatusTag(
+                    status = displayStatus,
                     isOut = isOut
                 )
             }
@@ -85,38 +90,65 @@ fun DeviceListItem(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = "使用人：${device.user ?: "未分配"}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "使用人：${device.user ?: "未分配"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (isOut) {
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = Color(0xFFFFF3E0)
+                    ) {
+                        Text(
+                            text = "出库",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFE65100),
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+
+            if (isOverdue) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color(0xFFFFEBEE)
+                ) {
+                    Text(
+                        text = "⚠ 已超过报废年限，请及时处理",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFC62828),
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
         }
     }
 }
 
-/**
- * 状态标签组件
- *
- * @param text 标签文本
- * @param isOut 是否为出库状态
- * @param modifier 修饰符
- */
 @Composable
-private fun StatusTag(
-    text: String,
+private fun DeviceStatusTag(
+    status: String,
     isOut: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = if (isOut) {
-        Color(0xFFFFF3E0)
-    } else {
-        Color(0xFFE8F5E9)
-    }
-
-    val contentColor = if (isOut) {
-        Color(0xFFE65100)
-    } else {
-        Color(0xFF2E7D32)
+    val (backgroundColor, contentColor) = when (status) {
+        DeviceStatus.SCRAPPED -> Color(0xFFFFEBEE) to Color(0xFFC62828)
+        "待报废" -> Color(0xFFFFF3E0) to Color(0xFFE65100)
+        else -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
     }
 
     Surface(
@@ -125,7 +157,7 @@ private fun StatusTag(
         color = backgroundColor
     ) {
         Text(
-            text = text,
+            text = status,
             style = MaterialTheme.typography.labelSmall,
             color = contentColor,
             fontWeight = FontWeight.Medium,
@@ -136,15 +168,16 @@ private fun StatusTag(
 
 @Preview(showBackground = true)
 @Composable
-private fun DeviceListItemInStockPreview() {
+private fun DeviceListItemNormalPreview() {
     DevcieStoreTheme {
         DeviceListItem(
             device = Device(
                 id = 1,
                 name = "MacBook Pro 14",
-                code = "DEV-2024-0001",
+                code = "TSG12345678",
                 user = "张三",
-                outDate = null
+                outDate = null,
+                status = DeviceStatus.NORMAL
             ),
             onClick = {}
         )
@@ -153,15 +186,35 @@ private fun DeviceListItemInStockPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun DeviceListItemOutStockPreview() {
+private fun DeviceListItemScrappedPreview() {
     DevcieStoreTheme {
         DeviceListItem(
             device = Device(
                 id = 2,
                 name = "iPhone 15 Pro",
-                code = "DEV-2024-0002",
+                code = "TSG87654321",
                 user = "李四",
-                outDate = System.currentTimeMillis()
+                outDate = null,
+                status = DeviceStatus.SCRAPPED
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DeviceListItemOverduePreview() {
+    DevcieStoreTheme {
+        DeviceListItem(
+            device = Device(
+                id = 3,
+                name = "旧打印机",
+                code = "TSG11111111",
+                user = "王五",
+                purchaseDate = System.currentTimeMillis() - 6L * 365 * 24 * 60 * 60 * 1000,
+                scrapYears = 5,
+                status = DeviceStatus.NORMAL
             ),
             onClick = {}
         )

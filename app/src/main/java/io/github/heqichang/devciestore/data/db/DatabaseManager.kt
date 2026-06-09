@@ -14,7 +14,9 @@ object DatabaseManager {
                 context.applicationContext,
                 AppDatabase::class.java,
                 "device_store.db"
-            ).build()
+            )
+                .addMigrations(AppDatabase.MIGRATION_1_2)
+                .build()
             INSTANCE = instance
             instance
         }

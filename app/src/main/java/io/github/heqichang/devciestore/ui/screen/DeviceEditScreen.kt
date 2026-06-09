@@ -12,19 +12,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,24 +28,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import io.github.heqichang.devciestore.R
 import io.github.heqichang.devciestore.ui.component.DeviceForm
 import io.github.heqichang.devciestore.ui.component.DeviceFormData
-import io.github.heqichang.devciestore.ui.theme.DevcieStoreTheme
 import io.github.heqichang.devciestore.util.ImagePicker
 import io.github.heqichang.devciestore.viewmodel.DeviceEditViewModel
 import io.github.heqichang.devciestore.viewmodel.ViewModelFactory
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceEditScreen(
     deviceId: Long,
@@ -162,79 +149,60 @@ fun DeviceEditScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.device_edit))
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "返回"
-                        )
-                    }
-                }
-            )
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when {
-                uiState.isLoading && uiState.name.isEmpty() -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        when {
+            uiState.isLoading && uiState.name.isEmpty() -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
 
-                uiState.errorMessage != null && uiState.name.isEmpty() -> {
-                    ErrorState(
-                        message = uiState.errorMessage ?: "加载失败",
-                        onRetry = { viewModel.loadDevice(deviceId) },
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+            uiState.errorMessage != null && uiState.name.isEmpty() -> {
+                ErrorState(
+                    message = uiState.errorMessage ?: "加载失败",
+                    onRetry = { viewModel.loadDevice(deviceId) },
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
 
-                else -> {
-                    DeviceForm(
-                        formData = DeviceFormData(
-                            name = uiState.name,
-                            code = uiState.code,
-                            purchaseDate = uiState.purchaseDate,
-                            scrapYears = uiState.scrapYears,
-                            user = uiState.user,
-                            inDate = uiState.inDate,
-                            outDate = uiState.outDate,
-                            imagePath = uiState.imagePath,
-                            remark = uiState.remark,
-                            nameError = uiState.nameError,
-                            scrapYearsError = uiState.scrapYearsError
-                        ),
-                        onNameChange = viewModel::updateName,
-                        onPurchaseDateChange = viewModel::updatePurchaseDate,
-                        onScrapYearsChange = viewModel::updateScrapYears,
-                        onUserChange = viewModel::updateUser,
-                        onInDateChange = viewModel::updateInDate,
-                        onOutDateChange = viewModel::updateOutDate,
-                        onRemarkChange = viewModel::updateRemark,
-                        onSaveClick = { viewModel.saveDevice() },
-                        isSaving = uiState.isLoading,
-                        isCodeReadOnly = true,
-                        onTakePhotoClick = ::onTakePhotoClick,
-                        onPickFromGalleryClick = ::onPickFromGalleryClick,
-                        onDeleteImageClick = ::onDeleteImageClick
-                    )
-                }
+            else -> {
+                DeviceForm(
+                    formData = DeviceFormData(
+                        name = uiState.name,
+                        code = uiState.code,
+                        purchaseDate = uiState.purchaseDate,
+                        scrapYears = uiState.scrapYears,
+                        user = uiState.user,
+                        inDate = uiState.inDate,
+                        outDate = uiState.outDate,
+                        status = uiState.status,
+                        imagePath = uiState.imagePath,
+                        remark = uiState.remark,
+                        nameError = uiState.nameError,
+                        scrapYearsError = uiState.scrapYearsError
+                    ),
+                    onNameChange = viewModel::updateName,
+                    onPurchaseDateChange = viewModel::updatePurchaseDate,
+                    onScrapYearsChange = viewModel::updateScrapYears,
+                    onUserChange = viewModel::updateUser,
+                    onInDateChange = viewModel::updateInDate,
+                    onOutDateChange = viewModel::updateOutDate,
+                    onStatusChange = viewModel::updateStatus,
+                    onRemarkChange = viewModel::updateRemark,
+                    onSaveClick = { viewModel.saveDevice() },
+                    isSaving = uiState.isLoading,
+                    isCodeReadOnly = true,
+                    onTakePhotoClick = ::onTakePhotoClick,
+                    onPickFromGalleryClick = ::onPickFromGalleryClick,
+                    onDeleteImageClick = ::onDeleteImageClick
+                )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
@@ -259,16 +227,5 @@ private fun ErrorState(
         TextButton(onClick = onRetry) {
             Text(text = "重试")
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun DeviceEditScreenPreview() {
-    DevcieStoreTheme {
-        DeviceEditScreen(
-            deviceId = 1L,
-            navController = rememberNavController()
-        )
     }
 }

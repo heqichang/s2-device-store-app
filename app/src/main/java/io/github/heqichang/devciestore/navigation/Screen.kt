@@ -42,13 +42,10 @@ sealed class Screen(val route: String, val titleResId: Int) {
     data object DeviceEdit : Screen("device_edit/{deviceId}", R.string.device_edit) {
         const val ARG_DEVICE_ID = "deviceId"
 
-        /**
-         * 构建带参数的路由
-         * @param deviceId 设备ID
-         * @return 完整的路由字符串
-         */
         fun createRoute(deviceId: Long): String {
             return "device_edit/$deviceId"
         }
     }
+
+    data object BarcodeScanner : Screen("barcode_scanner", R.string.barcode_scanner)
 }

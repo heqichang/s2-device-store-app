@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
 data class DeviceListUiState(
     val devices: List<Device> = emptyList(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val scannedDeviceId: Long? = null
 )
 
 /**
@@ -115,5 +116,28 @@ class DeviceListViewModel(application: Application) : AndroidViewModel(applicati
      */
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+
+    fun searchByCode(code: String) {
+        viewModelScope.launch {
+            try {
+                val device = repository.getDeviceByCode(code)
+                if (device != null) {
+                    _uiState.value = _uiState.value.copy(scannedDeviceId = device.id)
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "未找到识别码为 $code 的设备"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = e.message ?: "搜索设备失败"
+                )
+            }
+        }
+    }
+
+    fun clearScannedDevice() {
+        _uiState.value = _uiState.value.copy(scannedDeviceId = null)
     }
 }

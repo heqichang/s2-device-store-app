@@ -8,18 +8,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,23 +20,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import io.github.heqichang.devciestore.R
 import io.github.heqichang.devciestore.ui.component.DeviceForm
 import io.github.heqichang.devciestore.ui.component.DeviceFormData
-import io.github.heqichang.devciestore.ui.theme.DevcieStoreTheme
 import io.github.heqichang.devciestore.util.ImagePicker
 import io.github.heqichang.devciestore.viewmodel.DeviceEditViewModel
 import io.github.heqichang.devciestore.viewmodel.ViewModelFactory
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeviceAddScreen(
     navController: NavController,
@@ -155,76 +140,47 @@ fun DeviceAddScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(text = stringResource(R.string.device_add))
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "返回"
-                        )
-                    }
-                }
+    Box(modifier = modifier.fillMaxSize()) {
+        if (uiState.code.isEmpty() && uiState.isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center)
             )
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
+        } else {
+            DeviceForm(
+                formData = DeviceFormData(
+                    name = uiState.name,
+                    code = uiState.code,
+                    purchaseDate = uiState.purchaseDate,
+                    scrapYears = uiState.scrapYears,
+                    user = uiState.user,
+                    inDate = uiState.inDate,
+                    outDate = uiState.outDate,
+                    status = uiState.status,
+                    imagePath = uiState.imagePath,
+                    remark = uiState.remark,
+                    nameError = uiState.nameError,
+                    scrapYearsError = uiState.scrapYearsError
+                ),
+                onNameChange = viewModel::updateName,
+                onPurchaseDateChange = viewModel::updatePurchaseDate,
+                onScrapYearsChange = viewModel::updateScrapYears,
+                onUserChange = viewModel::updateUser,
+                onInDateChange = viewModel::updateInDate,
+                onOutDateChange = viewModel::updateOutDate,
+                onStatusChange = viewModel::updateStatus,
+                onRemarkChange = viewModel::updateRemark,
+                onSaveClick = { viewModel.saveDevice() },
+                isSaving = uiState.isLoading,
+                isCodeReadOnly = true,
+                onTakePhotoClick = ::onTakePhotoClick,
+                onPickFromGalleryClick = ::onPickFromGalleryClick,
+                onDeleteImageClick = ::onDeleteImageClick
+            )
         }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            if (uiState.code.isEmpty() && uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            } else {
-                DeviceForm(
-                    formData = DeviceFormData(
-                        name = uiState.name,
-                        code = uiState.code,
-                        purchaseDate = uiState.purchaseDate,
-                        scrapYears = uiState.scrapYears,
-                        user = uiState.user,
-                        inDate = uiState.inDate,
-                        outDate = uiState.outDate,
-                        imagePath = uiState.imagePath,
-                        remark = uiState.remark,
-                        nameError = uiState.nameError,
-                        scrapYearsError = uiState.scrapYearsError
-                    ),
-                    onNameChange = viewModel::updateName,
-                    onPurchaseDateChange = viewModel::updatePurchaseDate,
-                    onScrapYearsChange = viewModel::updateScrapYears,
-                    onUserChange = viewModel::updateUser,
-                    onInDateChange = viewModel::updateInDate,
-                    onOutDateChange = viewModel::updateOutDate,
-                    onRemarkChange = viewModel::updateRemark,
-                    onSaveClick = { viewModel.saveDevice() },
-                    isSaving = uiState.isLoading,
-                    isCodeReadOnly = true,
-                    onTakePhotoClick = ::onTakePhotoClick,
-                    onPickFromGalleryClick = ::onPickFromGalleryClick,
-                    onDeleteImageClick = ::onDeleteImageClick
-                )
-            }
-        }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-private fun DeviceAddScreenPreview() {
-    DevcieStoreTheme {
-        DeviceAddScreen(
-            navController = rememberNavController()
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
         )
     }
 }
