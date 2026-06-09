@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -524,14 +525,13 @@ private fun FullScreenImageDialog(
     imagePath: String,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Color.Black.copy(alpha = 0.9f)
+    Dialog(
+        onDismissRequest = onDismiss
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.9f))
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center
         ) {

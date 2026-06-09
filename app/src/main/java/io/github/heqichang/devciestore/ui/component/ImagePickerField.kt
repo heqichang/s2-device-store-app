@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
@@ -66,6 +67,38 @@ fun ImagePickerField(
                 imagePath = imagePath,
                 onDeleteClick = onDeleteImageClick
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onTakePhotoClick,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PhotoCamera,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = "重新拍照")
+                }
+
+                OutlinedButton(
+                    onClick = onPickFromGalleryClick,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PhotoLibrary,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = "更换图片")
+                }
+            }
         }
     }
 }
@@ -183,36 +216,26 @@ private fun ImagePreview(
             }
         }
     }
+}
 
-    Spacer(modifier = Modifier.height(12.dp))
+@Preview(showBackground = true)
+@Composable
+private fun ImagePickerFieldEmptyPreview() {
+    ImagePickerField(
+        imagePath = null,
+        onTakePhotoClick = {},
+        onPickFromGalleryClick = {},
+        onDeleteImageClick = {}
+    )
+}
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        OutlinedButton(
-            onClick = onTakePhotoClick,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                imageVector = Icons.Default.PhotoCamera,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = "重新拍照")
-        }
-
-        OutlinedButton(
-            onClick = onPickFromGalleryClick,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                imageVector = Icons.Default.PhotoLibrary,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = "更换图片")
-        }
-    }
+@Preview(showBackground = true)
+@Composable
+private fun ImagePickerFieldWithImagePreview() {
+    ImagePickerField(
+        imagePath = "/storage/emulated/0/Android/data/io.github.heqichang.devciestore/files/Pictures/test.jpg",
+        onTakePhotoClick = {},
+        onPickFromGalleryClick = {},
+        onDeleteImageClick = {}
+    )
 }
